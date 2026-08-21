@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Askanwi Immo — Trouvez votre maison à Dakar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#16211C;
+    --paper:#F1EEE4;
+    --gold:#C9A227;
+    --gold-dark:#8B7318;
+    --clay:#8B5E3C;
+    --text-dark:#1C1C1A;
+    --text-muted:#5B5B54;
+    --line:#E3DFD1;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Work Sans',sans-serif;background:var(--paper);color:var(--text-dark);line-height:1.5;}
+
+  header{
+    position:absolute;top:0;left:0;right:0;z-index:10;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:28px 6vw;
+  }
+  .logo{font-family:'Fraunces',serif;font-weight:600;font-size:22px;color:#fff;}
+  .logo span{color:var(--gold);}
+  nav ul{list-style:none;display:flex;gap:36px;}
+  nav a{color:rgba(255,255,255,0.88);text-decoration:none;font-size:14px;font-weight:500;}
+  nav a:hover{color:var(--gold);}
+
+  .hero{position:relative;height:88vh;min-height:640px;display:flex;align-items:center;overflow:hidden;}
+  .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(0.95);}
+  .hero-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(22,33,28,0.35) 0%,rgba(22,33,28,0.15) 35%,rgba(22,33,28,0.75) 100%);}
+  .hero-content{position:relative;z-index:2;padding:0 6vw;max-width:700px;}
+  .eyebrow{color:var(--gold);font-family:'Courier New', monospace;font-size:clamp(28px,4vw,44px);letter-spacing:1px;text-transform:uppercase;margin-bottom:18px;display:block;font-weight:500;}
+  .hero-content h1{font-family:'Fraunces',serif;font-weight:500;font-size:clamp(36px,5vw,58px);color:#fff;line-height:1.1;margin-bottom:18px;}
+  .hero-content h1 em{font-style:italic;color:var(--gold);}
+  .hero-content p{color:rgba(255,255,255,0.85);font-size:16px;max-width:460px;margin-bottom:36px;}
+
+  .search-bar{
+    position:relative;z-index:2;
+    background:#fff;
+    border-radius:4px;
+    padding:16px;
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr auto;
+    gap:12px;
+    margin:0 6vw;
+    transform:translateY(60px);
+    box-shadow:0 20px 50px rgba(0,0,0,0.18);
+  }
+  .search-bar select{
+    border:1px solid var(--line);
+    border-radius:2px;
+    padding:12px 14px;
+    font-size:14px;
+    font-family:'Work Sans',sans-serif;
+    color:var(--text-dark);
+    background:#fff;
+  }
+  .search-bar button{
+    background:var(--ink);
+    color:#fff;
+    border:none;
+    border-radius:2px;
+    padding:12px 28px;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .search-bar button:hover{background:#243a2f;}
+
+  .stats{
+    padding:130px 6vw 60px;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:24px;
+    text-align:center;
+  }
+  .stat b{display:block;font-family:'Fraunces',serif;font-size:34px;color:var(--ink);}
+  .stat span{font-size:13px;color:var(--text-muted);}
+
+  .listings{padding:40px 6vw 100px;}
+  .section-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px;flex-wrap:wrap;gap:16px;}
+  .section-head .eyebrow{color:var(--clay);font-size:12px;}
+  .section-head h2{font-family:'Fraunces',serif;font-weight:500;font-size:34px;color:var(--ink);}
+  .section-head p.sub{color:var(--text-muted);font-size:15px;max-width:340px;}
+
+  .result-count{font-size:14px;color:var(--text-muted);margin-bottom:28px;}
+  .result-count b{color:var(--ink);}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;}
+  .card{background:#fff;border-radius:3px;overflow:hidden;border:1px solid var(--line);}
+  .card-img{position:relative;height:210px;overflow:hidden;}
+  .card-img img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease;}
+  .card:hover .card-img img{transform:scale(1.06);}
+  .badge{position:absolute;top:14px;left:14px;background:var(--ink);color:#fff;font-size:11px;letter-spacing:1px;text-transform:uppercase;padding:5px 10px;border-radius:2px;}
+  .card-body{padding:20px 22px 24px;}
+  .card-price{font-family:'IBM Plex Mono',monospace;font-size:19px;font-weight:500;color:var(--gold-dark);margin-bottom:8px;}
+  .card-title{font-family:'Fraunces',serif;font-size:19px;font-weight:500;margin-bottom:6px;color:var(--ink);}
+  .card-loc{font-size:13px;color:var(--text-muted);margin-bottom:14px;}
+  .card-meta{display:flex;gap:18px;font-size:13px;color:var(--text-muted);border-top:1px solid #EDEAE0;padding-top:14px;}
+
+  .no-results{
+    display:none;
+    text-align:center;
+    padding:60px 20px;
+    color:var(--text-muted);
+    font-size:15px;
+    border:1px dashed var(--line);
+    border-radius:4px;
+  }
+
+  @media (max-width:900px){
+    .grid{grid-template-columns:1fr;}
+    .stats{grid-template-columns:1fr 1fr;}
+    .search-bar{grid-template-columns:1fr;transform:translateY(30px);}
+    nav ul{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Askanwi<span>.</span>Immo</div>
+  <nav>
+    <ul>
+      <li><a href="index.html#annonces">Annonces</a></li>
+      <li><a href="apropos.html">À propos</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<section class="hero">
+  <img src="images/hero acceuille.avif" alt="Villa moderne à Dakar">
+  <div class="hero-scrim"></div>
+  <div class="hero-content">
+    <span class="eyebrow">Immobilier · Dakar &amp; environs</span>
+    <h1>Trouvez la <em>maison</em> de vos rêves.</h1>
+    <p>Des villas, appartements et terrains vérifiés, avec photos réelles et prix clairs, partout à Dakar.</p>
+  </div>
+</section>
+
+<div class="search-bar">
+  <select id="filter-type">
+    <option value="">Type de bien</option>
+    <option value="villa">Villa</option>
+    <option value="appartement">Appartement</option>
+    <option value="terrain">Terrain</option>
+  </select>
+  <select id="filter-quartier">
+    <option value="">Quartier</option>
+    <option value="almadies">Almadies</option>
+    <option value="mermoz">Mermoz</option>
+    <option value="ngor">Ngor</option>
+    <option value="sacre-coeur">Sacré-Coeur</option>
+    <option value="yoff">Yoff</option>
+    <option value="plateau">Plateau</option>
+  </select>
+  <select id="filter-budget">
+    <option value="">Budget</option>
+    <option value="0-30">Moins de 30M F</option>
+    <option value="30-60">30M – 60M F</option>
+    <option value="60-999">60M F et plus</option>
+  </select>
+  <button id="search-btn">Rechercher</button>
+</div>
+
+<div class="stats">
+  <div class="stat"><b>180+</b><span>Biens vendus</span></div>
+  <div class="stat"><b>8 ans</b><span>D'expérience</span></div>
+  <div class="stat"><b>96%</b><span>Clients satisfaits</span></div>
+  <div class="stat"><b>12</b><span>Quartiers couverts</span></div>
+</div>
+
+<section class="listings" id="annonces">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">Nouveautés</span>
+      <h2>Annonces récentes</h2>
+    </div>
+    <p class="sub">Les derniers biens ajoutés, mis à jour directement par l'agence.</p>
+  </div>
+
+  <p class="result-count"><b id="result-num">12</b> bien(s) trouvé(s)</p>
+
+  <div class="grid" id="grid">
+
+    <div class="card" data-type="villa" data-quartier="almadies" data-prix="85">
+      <div class="card-img">
+        <span class="badge">Nouveau</span>
+        <img src="images/villa_almadie.avif" alt="Villa à Almadies">
+      </div>
+      <div class="card-body">
+        <div class="card-price">85 000 000 F</div>
+        <div class="card-title">Villa 4 chambres</div>
+        <div class="card-loc">Almadies, Dakar</div>
+        <div class="card-meta"><span>4 ch.</span><span>3 sdb.</span><span>320 m²</span></div>
+      </div>
+    </div>
+
+    <div class="card" data-type="appartement" data-quartier="mermoz" data-prix="42">
+      <div class="card-img">
+        <img src="images/appartement_mermoz.avif" alt="Appartement à Mermoz">
+      </div>
+      <div class="card-body">
+        <div class="card-price">42 000 000 F</div>
+        <div class="card-title">Appartement moderne</div>
+        <div class="card-loc">Mermoz, Dakar</div>
+        <div class="card-meta"><span>2 ch.</span><span>2 sdb.</span><span>110 m²</span></div>
+      </div>
+    </div>
+
+    <div class="card" data-type="villa" data-quartier="sacre-coeur" data-prix="58">
+      <div class="card-img">
+        <span class="badge">Baisse de prix</span>
+        <img src="images/maison_sacré coeur.avif" alt="Maison à Sacré-Coeur">
+      </div>
+      <div class="card-body">
+        <div class="card-price">58 000 000 F</div>
+        <div class="card-title">Maison familiale</div>
+        <div class="card-loc">Sacré-Coeur, Dakar</div>
+        <div class="card-meta"><span>3 ch.</span><span>2 sdb.</span><span>200 m²</span></div>
+      </div>
+    </div>
+
+    <div class="card" data-type="villa" data-quartier="ngor" data-prix="120">
+      <div class="card-img">
+        <span class="badge">Vue mer</span>
+        <img src="images/villa_ngor.avif" alt="Villa à Ngor">
+      </div>
+      <div class="card-body">
+        <div class="card-price">120 000 000 F</div>
+        <div class="card-title">Villa vue sur mer</div>
+        <div class="card-loc">Ngor, Dakar</div>
+        <div class="card-meta"><span>5 ch.</span><span>4 sdb.</span><span>380 m²</span></div>
+      </div>
+    </div>
+
+    <div class="card" data-type="appartement" data-quartier="plateau" data-prix="35">
+      <div class="card-img">
+        <img src="images/appartement_plateau.avif" alt="Appartement au Plateau">
+      </div>
+      <div class="card-body">
+        <div class="card-price">35 000 000 F</div>
+        <div class="card-title">Appartement 2 chambres</div>
+        <div class="card-loc">Plateau, Dakar</div>
+        <div class="card-meta"><span>2 ch.</span><span>1 sdb.</span><span>85 m²</span></div>
+      </div>
+    </div>
+
+    <div class="card" data-type="terrain" data-quartier="yoff" data-prix="20">
+      <div class="card-img">
+        <span class="badge">Terrain</span>
+        <img src="images/terrain a vendre yoff.jpg" alt="Terrain à Yoff">
+      </div>
+      <div class="card-body">
+        <div class="card-price">20 000 000 F</div>
+        <div class="card-title">Terrain constructible</div>
+        <div class="card-loc">Yoff, Dakar</div>
+        <div class="card-meta"><span>450 m²</span></div>
+      </div>
+    </div>
+
+    <div class="card" data-type="villa" data-quartier="mermoz" data-prix="72">
+      <div class="card-img">
+        <img src="images/villa_mermoz.avif" alt="Villa à Mermoz">
+      </div>
+      <div class="card-body">
+        <div class="card-price">72 000 000 F</div>
+        <div class="card-title">Villa 3 chambres avec jardin</div>
+        <div class="card-loc">Mermoz, Dakar</div>
+        <div class="card-meta"><span>3 ch.</span><span>2 sdb.</span><span>260 m²</span></div>
+      </div>
+    </div>
+
+    <div class="card" data-type="appartement" data-quartier="ngor" data-prix="55">
+      <div class="card-img">
+        <span class="badge">Vue mer</span>
+        <img src="images/appartement_ngor.avif" alt="Appartement à Ngor">
+      </div>
+      <div class="card-body">
+        <div class="card-price">55 000 000 F</div>
+        <div class="card-title">Appartement 3 chambres</div>
+        <div class="card-loc">Ngor, Dakar</div>
+        <div class="card-meta"><span>3 ch.</span><span>2 sdb.</span><span>140 m²</span></div>
+      </div>
+    </div>
+
+    <div class="card" data-type="terrain" data-quartier="almadies" data-prix="45">
+      <div class="card-img">
+        <span class="badge">Terrain</span>
+        <img src="images/terrain a vendre almadies.jpeg" alt="Terrain aux Almadies">
+      </div>
+      <div class="card-body">
+        <div class="card-price">45 000 000 F</div>
+        <div class="card-title">Terrain viabilisé</div>
+        <div class="card-loc">Almadies, Dakar</div>
+        <div class="card-meta"><span>600 m²</span></div>
+      </div>
+    </div>
+
+    <div class="card" data-type="appartement" data-quartier="sacre-coeur" data-prix="38">
+      <div class="card-img">
+        <img src="images/appartement_sacré coeur.avif" alt="Appartement à Sacré-Coeur">
+      </div>
+      <div class="card-body">
+        <div class="card-price">38 000 000 F</div>
+        <div class="card-title">Appartement rénové</div>
+        <div class="card-loc">Sacré-Coeur, Dakar</div>
+        <div class="card-meta"><span>2 ch.</span><span>1 sdb.</span><span>95 m²</span></div>
+      </div>
+    </div>
+
+    <div class="card" data-type="villa" data-quartier="yoff" data-prix="95">
+      <div class="card-img">
+        <span class="badge">Nouveau</span>
+        <img src="images/villa_yoff.jpg" alt="Villa à Yoff">
+      </div>
+      <div class="card-body">
+        <div class="card-price">95 000 000 F</div>
+        <div class="card-title">Villa contemporaine</div>
+        <div class="card-loc">Yoff, Dakar</div>
+        <div class="card-meta"><span>4 ch.</span><span>3 sdb.</span><span>300 m²</span></div>
+      </div>
+    </div>
+
+    <div class="card" data-type="villa" data-quartier="plateau" data-prix="65">
+      <div class="card-img">
+        <img src="images/maison_plateau.jpg" alt="Maison au Plateau">
+      </div>
+      <div class="card-body">
+        <div class="card-price">65 000 000 F</div>
+        <div class="card-title">Maison de ville</div>
+        <div class="card-loc">Plateau, Dakar</div>
+        <div class="card-meta"><span>3 ch.</span><span>2 sdb.</span><span>180 m²</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="no-results" id="no-results">Aucun bien ne correspond à cette recherche pour le moment.</div>
+</section>
+
+<script>
+  const grid = document.getElementById('grid');
+  const cards = Array.from(grid.querySelectorAll('.card'));
+  const noResults = document.getElementById('no-results');
+  const resultNum = document.getElementById('result-num');
+
+  document.getElementById('search-btn').addEventListener('click', function () {
+    const type = document.getElementById('filter-type').value;
+    const quartier = document.getElementById('filter-quartier').value;
+    const budget = document.getElementById('filter-budget').value;
+
+    let visibleCount = 0;
+
+    cards.forEach(function (card) {
+      const cardType = card.dataset.type;
+      const cardQuartier = card.dataset.quartier;
+      const cardPrix = parseInt(card.dataset.prix, 10);
+
+      let matches = true;
+
+      if (type && cardType !== type) matches = false;
+      if (quartier && cardQuartier !== quartier) matches = false;
+
+      if (budget) {
+        const [min, max] = budget.split('-').map(Number);
+        if (cardPrix < min || cardPrix > max) matches = false;
+      }
+
+      card.style.display = matches ? '' : 'none';
+      if (matches) visibleCount++;
+    });
+
+    resultNum.textContent = visibleCount;
+    grid.style.display = visibleCount > 0 ? 'grid' : 'none';
+    noResults.style.display = visibleCount > 0 ? 'none' : 'block';
+  });
+</script>
+<style>
+footer{
+  background:var(--ink);
+  padding:60px 6vw 30px;
+}
+.footer-grid{
+  display:grid;
+  grid-template-columns:1.4fr 1fr 1fr;
+  gap:40px;
+  max-width:1200px;
+  margin:0 auto;
+  padding-bottom:40px;
+  border-bottom:1px solid rgba(255,255,255,0.1);
+}
+.footer-logo{font-family:Georgia, 'Times New Roman', serif;font-weight:600;font-size:20px;color:#fff;margin-bottom:14px;}
+.footer-logo span{color:var(--gold);}
+.footer-col p{color:#B9C2BC;font-size:13px;line-height:1.6;max-width:280px;}
+.footer-col h4{color:#fff;font-size:13px;text-transform:uppercase;letter-spacing:1px;margin-bottom:16px;font-weight:600;}
+.footer-col ul{list-style:none;}
+.footer-col ul li{margin-bottom:10px;}
+.footer-col ul a{color:#B9C2BC;text-decoration:none;font-size:14px;}
+.footer-col ul a:hover{color:var(--gold);}
+.footer-bottom{
+  max-width:1200px;
+  margin:0 auto;
+  padding-top:22px;
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+}
+.footer-bottom p{color:#8A948E;font-size:12px;}
+@media (max-width:800px){
+  .footer-grid{grid-template-columns:1fr;}
+}
+</style>
+
+<footer>
+  <div class="footer-grid">
+    <div class="footer-col">
+      <div class="footer-logo">Askanwi<span>.</span>Immo</div>
+      <p>Votre agence immobilière à Dakar. Des annonces vérifiées, des photos réelles et des prix clairs pour trouver votre prochain bien en toute confiance.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Navigation</h4>
+      <ul>
+        
+        <li><a href="index.html#annonces">Annonces</a></li>
+        <li><a href="apropos.html">À propos</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <ul>
+        <li><a href="tel:+221773893720">+221 77 389 37 20</a></li>
+        <li><a href="mailto:billyridjal@gmail.com">billyridjal@gmail.com</a></li>
+        <li><span style="color:#B9C2BC;font-size:14px;">Dakar, Sénégal</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; 2026 Askanwi Immo. Tous droits réservés.</p>
+    <p>Site réalisé par Groupe des Nandités
+
+    </p>
+  </div>
+</footer>
+</body>
+</html>
